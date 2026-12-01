@@ -21,4 +21,4 @@ lig ve maç verisini (şutlar) aynı kurallarla bir kez ister.
 
 Toplanan veri bu depoda tutulmaz; çalışma kayıtlarında yalnız sayılar görünür.
 
-Son aylık çalışma: 2026-11-01
+Son aylık çalışma: 2026-12-01
