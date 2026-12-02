@@ -231,3 +231,16 @@ def test_birikmis_gec_maclar_tur_basina_sinirli(tmp_path, monkeypatch):
     y = tur(tmp_path, KO - timedelta(minutes=40), fake)
     y.calistir()
     assert y.say['mac_eksik'] + y.say['mac'] == 2
+
+
+def test_erisim_reddinde_tur_ilk_istekte_biter(tmp_path):
+    calls = []
+
+    def red(path, params):
+        calls.append(path)
+        raise t.ErisimReddi('401:missing')
+
+    say = tur(tmp_path, KO - timedelta(hours=2), red).calistir()
+    assert calls == ['matches']
+    assert say['istek'] == 1 and say['hata'] == 1 and say['red'] == '401:missing'
+    assert json.loads((tmp_path / 'durum.json').read_text(encoding='utf-8'))['son_tur']

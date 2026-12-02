@@ -62,6 +62,10 @@ def istek(path: str, params: dict) -> dict:
     from curl_cffi import requests
     r = requests.get(f'{BASE}/{path}', params=params, headers=HEADERS, impersonate='chrome', timeout=30,
                      verify=os.environ.get('TOPLAYICI_CA') or True)
+    if r.status_code in (401, 403):
+        # FotMob isteği reddetti (Aralık 2026'dan beri imzasız istek 401, x-mas-rejected: missing).
+        # Turu bitir: aynı yanıtı 80 kez almak hem boşa hem kaba.
+        raise ErisimReddi(f"{r.status_code}:{r.headers.get('x-mas-rejected') or '-'}")
     if r.status_code != 200:
         raise RuntimeError(f'HTTP {r.status_code}')
     data = r.json()
@@ -165,7 +169,12 @@ class Tur:
         if self.say['istek']:
             self.sleep(random.uniform(2, 4))
         self.say['istek'] += 1
-        return self.fetch(path, params)
+        try:
+            return self.fetch(path, params)
+        except ErisimReddi as e:
+            self.say['hata'] += 1
+            self.say['red'] = str(e)
+            raise
 
     def detay(self, mid: str) -> dict:
         if mid not in self._detay:
@@ -348,6 +357,10 @@ class Tur:
 
 class LimitError(Exception):
     pass
+
+
+class ErisimReddi(LimitError):
+    """Kaynak isteği reddetti; tur kalan işleri sonraki tura bırakıp biter."""
 
 
 def main() -> int:
